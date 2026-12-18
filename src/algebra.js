@@ -40,6 +40,17 @@ function layer({mark, name, data}) {
   // Varying a path's title or ariaLabel by row would split the path. Give
   // the samples their own hit targets, including when there is only one.
   const path = (shape) => [shape, dot(data, {...point, r: 3, fill: data.length === 1 ? color : "transparent"})];
+  // A zero-length SVG rect has no hit area. Give just those rows a
+  // transparent tick at the baseline, keeping one target per sample.
+  const bar = (make, tick, axis) => {
+    const init = {...point, [axis + "1"]: 0, [axis + "2"]: axis, fill: color};
+    const zero = (d) => d[axis] === 0;
+    if (!data.some(zero)) return make(data, init);
+    return [
+      make(data, {...init, filter: (d) => !zero(d)}),
+      tick(data, {...point, filter: zero, stroke: "transparent", strokeWidth: 8})
+    ];
+  };
   switch (mark) {
     case "dot":
       return dot(data, {...point, fill: color});
@@ -50,9 +61,9 @@ function layer({mark, name, data}) {
     case "areaY":
       return path(areaY(data, {x: "x", y1: 0, y2: "y", z: null, fill: color, fillOpacity: 0.25}));
     case "barX":
-      return barX(data, {...point, x1: 0, x2: "x", fill: color});
+      return bar(barX, tickX, "x");
     case "barY":
-      return barY(data, {...point, y1: 0, y2: "y", fill: color});
+      return bar(barY, tickY, "y");
     case "cell":
       return cell(data, {...point, fill: color, inset: 1});
     case "tickX":

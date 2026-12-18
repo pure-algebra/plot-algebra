@@ -41,6 +41,25 @@ it("draws positive and negative lengths from one baseline, preserving labels and
   assert.include(figure.textContent, "−⅓");
 });
 
+it("keeps zero amounts selectable on the baseline without drawing a length", () => {
+  const rows = [data[0], {...data[1], y: 0, title: "Coffee 0", row: "9"}];
+  const vertical = render({x: products, y: change, marks: [{mark: "barY", name: "Price", data: rows}]});
+  const horizontal = render({
+    x: change,
+    y: products,
+    marks: [{mark: "barX", name: "Price", data: rows.map(({x, y, ...d}) => ({...d, x: y, y: x}))}]
+  });
+  for (const chart of [vertical, horizontal]) {
+    assert.lengthOf(chart.querySelectorAll("[data-plot-key]"), 2);
+    const target = chart.querySelector("line[data-plot-key=b]")!;
+    assert.equal(target.getAttribute("data-plot-row"), "9");
+    assert.equal(target.textContent, "Coffee 0");
+    assert.equal(target.closest("[stroke]")?.getAttribute("stroke"), "transparent");
+    const axis = chart === vertical ? "y" : "x";
+    assert.equal(Number(target.getAttribute(axis + "1")), chart.scale(axis)!.apply!(0));
+  }
+});
+
 it("keeps a path intact when its samples have different titles", () => {
   const figure = render({
     x: products,

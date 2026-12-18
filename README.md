@@ -36,7 +36,7 @@ const figure = render({
 
 This export is specific to this fork. Install it from GitHub, or alias it as `plot-algebra` and import from `plot-algebra/algebra`. Pass `{document, className}` as the second argument to render in a DOM implementation outside the browser. A fixed class name makes the embedded style reproducible.
 
-Each series draws one path or a set of points. Bars and areas start at zero. Supply one series per group in path order and compute any totals before rendering. Marks with the same name share a color. The host can set the palette, dimensions and margins. The plan contains no Plot callbacks, links, markup or executable expressions. The original Plot API remains at the package root.
+Each series draws one path or a set of points. Bars and areas start at zero. A zero-length bar has a transparent tick at the baseline so it can still be picked. Supply one series per group in path order and compute any totals before rendering. Marks with the same name share a color. The host can set the palette, dimensions and margins. The plan contains no Plot callbacks, links, markup or executable expressions. The original Plot API remains at the package root.
 
 For full control, import Plot from the package root. `options` returns ordinary Plot options. Its second argument can override any top-level option. Prepare a fresh set of marks per figure.
 
