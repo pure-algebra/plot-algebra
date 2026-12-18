@@ -70,7 +70,7 @@ host.addEventListener("change", () => (host.dataset.selected = host.value));
 container.append(host);
 ```
 
-Both plot events bubble. The prepare listener can add marks, projections, transforms or pointer interactions. The render listener can read `figure.scale`, attach an overlay or bind a canvas. Release resources on the supplied signal's abort. The element aborts before replacing the drawing on changes of plan, palette or available width, and when disconnected. `host.redraw()` requests the same cycle. A drawing error emits `plot:error` with the exception as detail. Keep executable code in application modules. The plan contains only data.
+Both plot events bubble. The prepare listener can add marks, projections, transforms or pointer interactions. The render listener can read `figure.scale`, attach an overlay or bind a canvas. Release resources on the supplied signal's abort. The element aborts before replacing the drawing on changes of plan, palette or available width, and when disconnected. A non-null `figure.value` clears with a final `input` before abort. The application still controls `data-selected`. `host.redraw()` requests the same cycle. A drawing error emits `plot:error` with the exception as detail. Keep executable code in application modules. The plan contains only data.
 
 ## Documentation 📚
 

@@ -118,6 +118,9 @@ it("updates a live host, picks a source row across layers and releases each draw
     ]
   };
   const events: string[] = [];
+  host.addEventListener("input", (event) => {
+    if (event.target === host.figure) events.push(host.figure!.value?.key ?? "clear");
+  });
   host.addEventListener("plot:prepare", ({detail: {options, Plot, signal}}) => {
     options.marks.push(Plot.frame());
     signal.addEventListener("abort", () => events.push("release"));
@@ -130,6 +133,8 @@ it("updates a live host, picks a source row across layers and releases each draw
   document.body.append(host);
   await Promise.resolve();
   const figure = host.figure!;
+  figure.value = rows[0];
+  figure.dispatchEvent(new Event("input", {bubbles: true}));
   host.querySelector("circle[data-plot-key=b]")!.dispatchEvent(new MouseEvent("click", {bubbles: true}));
   host.dataset.selected = host.value;
   assert.lengthOf(host.querySelectorAll('[aria-current="true"]'), 2);
@@ -141,8 +146,9 @@ it("updates a live host, picks a source row across layers and releases each draw
   assert.equal(host.value, "");
   assert.equal(host.querySelector("h2")!.textContent, "New title");
   assert.equal(host.querySelector("rect[data-plot-key=b]")!.getAttribute("fill"), "teal");
+  assert.lengthOf(host.querySelectorAll('[aria-current="true"]'), 2);
   host.remove();
-  assert.deepEqual(events, ["draw", "b0", "release", "draw", "release"]);
+  assert.deepEqual(events, ["draw", "a", "b0", "clear", "release", "draw", "release"]);
 });
 
 it("keeps the declaration on an empty relation without inventing a sample", () => {

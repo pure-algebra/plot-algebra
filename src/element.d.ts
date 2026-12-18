@@ -32,6 +32,8 @@ export class PlotElement extends HTMLElement {
   plan: Plan | null;
   /** The last key picked on this plan, or the empty string. */
   readonly value: string;
+  /** Plot interactions bubble input from this figure. A non-null value
+   * clears with one final input before the drawing is released. */
   readonly figure: PlotRender["figure"] | undefined;
   /** Coalesced with any attribute or width change in this turn. */
   redraw(): void;

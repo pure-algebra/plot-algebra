@@ -1,5 +1,6 @@
 import * as Plot from "./index.js";
 import {options} from "./algebra.js";
+import {dispatchValue} from "./plot.js";
 
 // The host owns the attributes. This element owns the light DOM below them.
 // A render is one lifetime for listeners, overlays and GPU resources.
@@ -56,6 +57,9 @@ export class PlotElement extends HTMLElement {
   }
 
   #clear() {
+    // Removing a hovered SVG need not fire pointerleave. Clear its value
+    // while the figure is still observable. Selection belongs to the host.
+    if (this.#figure?.value != null) dispatchValue(this.#figure, null);
     this.#drawing?.abort();
     this.#drawing = this.#figure = undefined;
     this.replaceChildren();
@@ -73,9 +77,9 @@ export class PlotElement extends HTMLElement {
     if (this.#pending) return;
     this.#pending = true;
     queueMicrotask(() => {
+      this.#clear();
       this.#pending = false;
       if (!this.isConnected) return;
-      this.#clear();
       this.#width = this.clientWidth;
       try {
         const plan = this.plan;
