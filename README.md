@@ -52,14 +52,14 @@ const figure = Plot.plot({
 container.append(figure);
 ```
 
-The optional browser entry works in plain HTML and in a virtual DOM. Register the element once. Set `data-plan` to JSON via the DOM or an escaping HTML writer. The element owns its children. It uses light DOM, so ordinary CSS reaches the plot, including `[data-plot-key]`, `[data-plot-row]` and `[aria-current]`. Set `data-colors` to space-separated colors. A click emits a bubbling `change` with the source key as `element.value` and `{key, row}` as its detail. Set or remove `data-selected` to highlight that key across layers without a redraw.
+The optional browser entry works in plain HTML and in a virtual DOM. Register the element once. Assign a plan to `host.plan`, or set `data-plan` to JSON via an escaping HTML writer. Assign `null` to clear the drawing. The element owns its children. It uses light DOM, so ordinary CSS reaches the plot, including `[data-plot-key]`, `[data-plot-row]` and `[aria-current]`. Set `data-colors` to space-separated colors. A click emits a bubbling `change` with the source key as `element.value` and `{key, row}` as its detail. Set or remove `data-selected` to highlight that key across layers without a redraw.
 
 ```js
 import {PlotElement} from "plot-algebra/element";
 
 customElements.define("plot-algebra", PlotElement);
 const host = document.createElement("plot-algebra");
-host.dataset.plan = JSON.stringify(plan);
+host.plan = plan;
 host.addEventListener("plot:prepare", ({detail: {Plot, options}}) => {
   options.marks.push(Plot.frame());
 });

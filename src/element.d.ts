@@ -28,6 +28,9 @@ declare global {
  * Clicking a keyed glyph emits change with the key as the element value and
  * {key, row} as its detail. Selection is controlled by the host. */
 export class PlotElement extends HTMLElement {
+  /** A snapshot of data-plan. Assign null to clear the figure. */
+  plan: Plan | null;
+  /** The last key picked on this plan, or the empty string. */
   readonly value: string;
   readonly figure: PlotRender["figure"] | undefined;
   /** Coalesced with any attribute or width change in this turn. */

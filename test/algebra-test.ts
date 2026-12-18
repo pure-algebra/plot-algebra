@@ -116,11 +116,18 @@ it("updates a live host, picks a source row across layers and releases each draw
   assert.lengthOf(host.querySelectorAll('[aria-current="true"]'), 2);
   assert.strictEqual(host.figure, figure);
   host.dataset.colors = "teal";
-  host.dataset.plan = JSON.stringify({...plan, title: "New title"});
+  host.plan = {...plan, title: "New title"};
   await Promise.resolve();
   assert.notStrictEqual(host.figure, figure);
+  assert.equal(host.value, "");
   assert.equal(host.querySelector("h2")!.textContent, "New title");
   assert.equal(host.querySelector("rect[data-plot-key=b]")!.getAttribute("fill"), "teal");
   host.remove();
   assert.deepEqual(events, ["draw", "b0", "release", "draw", "release"]);
+});
+
+it("keeps the declaration on an empty relation without inventing a sample", () => {
+  const chart = render({x: {...products, domain: [], ticks: []}, y: change, marks: []});
+  assert.include(chart.textContent, "No rows");
+  assert.lengthOf(chart.querySelectorAll("[data-plot-key]"), 0);
 });

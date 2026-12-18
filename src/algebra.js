@@ -2,6 +2,7 @@
 // presentation options. In particular, a row can never supply a Plot transform,
 // an accessor, a URL or a CSS color.
 import {select} from "d3";
+import {defaultWidth} from "./marks/text.js";
 import {areaX, areaY, barX, barY, cell, dot, line, plot, text, tickX, tickY} from "./index.js";
 
 function axis({scale, label, domain, ticks}) {
@@ -65,15 +66,30 @@ function layer({mark, name, data}) {
   }
 }
 
+// Use Plot's own text metrics. The caller can still override every margin
+// and tick setting. Width changes affect the labels, never the samples.
+function tickWidth(axis) {
+  return Math.ceil(axis.ticks.reduce((w, t) => Math.max(w, defaultWidth(t.label)), 0) * 0.12);
+}
+
 export function options({title, x, y, marks}, {colors, marks: customMarks, ...overrides} = {}) {
+  const {width = 640, margin} = overrides;
+  const label = tickWidth(x);
+  const edge = x.scale === "linear" ? Math.ceil(label / 2) + 4 : 0;
+  const left = Math.min(width / 3, Math.max(40, edge, tickWidth(y) + (y.scale === "band" ? 30 : 14)));
+  const right = Math.min(width / 4, Math.max(20, edge));
+  const rotate = (label + 6) * (x.ticks.length - (x.scale === "linear" ? 1 : 0)) > width - left - right;
   const domain = Array.from(new Set(marks.map(({name}) => name)));
   return {
     title,
     ariaLabel: title ?? undefined,
-    x: axis(x),
+    marginLeft: margin ?? (rotate ? Math.max(left, Math.min(width / 3, label * 0.8)) : left),
+    marginRight: margin ?? right,
+    marginBottom: margin ?? (rotate ? Math.ceil(label * 0.8) + 36 : 42),
+    x: {...axis(x), tickRotate: rotate ? -45 : 0},
     y: axis(y),
     color: {type: "ordinal", domain, range: colors, legend: domain.length > 1},
-    marks: customMarks ?? marks.map(layer),
+    marks: customMarks ?? (marks.length ? marks.map(layer) : [text(["No rows"], {frameAnchor: "middle"})]),
     ...overrides
   };
 }

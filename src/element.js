@@ -13,6 +13,16 @@ export class PlotElement extends HTMLElement {
   #figure;
   #value = "";
 
+  // Reflect the same attribute that an HTML writer or virtual DOM supplies.
+  get plan() {
+    return this.dataset.plan == null ? null : JSON.parse(this.dataset.plan);
+  }
+
+  set plan(plan) {
+    if (plan == null) delete this.dataset.plan;
+    else this.dataset.plan = JSON.stringify(plan);
+  }
+
   get figure() {
     return this.#figure;
   }
@@ -38,7 +48,9 @@ export class PlotElement extends HTMLElement {
   }
 
   attributeChangedCallback(name, before, after) {
-    if (before === after || !this.isConnected) return;
+    if (before === after) return;
+    if (name === "data-plan") this.#value = "";
+    if (!this.isConnected) return;
     if (name === "data-selected") this.#highlight();
     else this.redraw();
   }
@@ -65,11 +77,11 @@ export class PlotElement extends HTMLElement {
       if (!this.isConnected) return;
       this.#clear();
       this.#width = this.clientWidth;
-      if (this.dataset.plan == null) return;
-      this.#drawing = new AbortController();
-      const {signal} = this.#drawing;
       try {
-        const plan = JSON.parse(this.dataset.plan);
+        const plan = this.plan;
+        if (plan == null) return;
+        this.#drawing = new AbortController();
+        const {signal} = this.#drawing;
         const init = options(plan, {
           document: this.ownerDocument,
           width: this.#width || undefined,
