@@ -177,11 +177,7 @@ export function plot(options = {}) {
   };
 
   // Allows e.g. the pointer transform to support viewof.
-  context.dispatchValue = (value) => {
-    if (figure.value === value) return;
-    figure.value = value;
-    figure.dispatchEvent(new context.document.defaultView.Event("input", {bubbles: true}));
-  };
+  context.dispatchValue = (value) => dispatchValue(figure, value);
 
   // Reinitialize; for deriving channels dependent on other channels.
   const newByScale = new Set();
@@ -358,6 +354,13 @@ export function plot(options = {}) {
   }
 
   return figure;
+}
+
+// Shared by mark interactions and the element that retires a live figure.
+export function dispatchValue(figure, value) {
+  if (figure.value === value) return;
+  figure.value = value;
+  figure.dispatchEvent(new figure.ownerDocument.defaultView.Event("input", {bubbles: true}));
 }
 
 function createTitleElement(document, contents, tag) {
