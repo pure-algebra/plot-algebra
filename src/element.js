@@ -1,3 +1,4 @@
+import {group} from "d3";
 import * as Plot from "./index.js";
 import {options} from "./algebra.js";
 import {dispatchValue} from "./plot.js";
@@ -12,6 +13,7 @@ export class PlotElement extends HTMLElement {
   #pending = false;
   #width;
   #figure;
+  #targets;
   #value = "";
 
   // Reflect the same attribute that an HTML writer or virtual DOM supplies.
@@ -52,7 +54,7 @@ export class PlotElement extends HTMLElement {
     if (before === after) return;
     if (name === "data-plan") this.#value = "";
     if (!this.isConnected) return;
-    if (name === "data-selected") this.#highlight();
+    if (name === "data-selected") this.#highlight(before, after);
     else this.redraw();
   }
 
@@ -61,16 +63,14 @@ export class PlotElement extends HTMLElement {
     // while the figure is still observable. Selection belongs to the host.
     if (this.#figure?.value != null) dispatchValue(this.#figure, null);
     this.#drawing?.abort();
-    this.#drawing = this.#figure = undefined;
+    this.#drawing = this.#figure = this.#targets = undefined;
     this.replaceChildren();
   }
 
-  #highlight() {
-    const selected = this.dataset.selected;
-    for (const el of this.querySelectorAll("[data-plot-key]")) {
-      if (el.getAttribute("data-plot-key") === selected) el.setAttribute("aria-current", "true");
-      else el.removeAttribute("aria-current");
-    }
+  // A pointer can move on every frame. Touch only the two rows it visits.
+  #highlight(before, after) {
+    for (const el of this.#targets?.get(before) ?? []) el.removeAttribute("aria-current");
+    for (const el of this.#targets?.get(after) ?? []) el.setAttribute("aria-current", "true");
   }
 
   redraw() {
@@ -97,8 +97,9 @@ export class PlotElement extends HTMLElement {
         const figure = Plot.plot(init);
         if (signal.aborted) return;
         this.#figure = figure;
+        this.#targets = group(figure.querySelectorAll("[data-plot-key]"), (el) => el.getAttribute("data-plot-key"));
         this.append(figure);
-        this.#highlight();
+        this.#highlight(null, this.dataset.selected);
         figure.addEventListener(
           "click",
           (event) => {

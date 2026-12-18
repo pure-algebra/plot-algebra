@@ -147,6 +147,11 @@ it("updates a live host, picks a source row across layers and releases each draw
   assert.equal(host.querySelector("h2")!.textContent, "New title");
   assert.equal(host.querySelector("rect[data-plot-key=b]")!.getAttribute("fill"), "teal");
   assert.lengthOf(host.querySelectorAll('[aria-current="true"]'), 2);
+  host.dataset.selected = "a";
+  assert.lengthOf(host.querySelectorAll("[data-plot-key=a][aria-current]"), 2);
+  assert.isNull(host.querySelector("[data-plot-key=b][aria-current]"));
+  delete host.dataset.selected;
+  assert.isNull(host.querySelector("[aria-current]"));
   host.remove();
   assert.deepEqual(events, ["draw", "a", "b0", "clear", "release", "draw", "release"]);
 });
