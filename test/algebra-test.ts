@@ -1,5 +1,7 @@
 import {assert, it} from "vitest";
-import {render, type Axis} from "../src/algebra.js";
+import * as Plot from "../src/index.js";
+import {options, render, type Axis, type Plan} from "../src/algebra.js";
+import {PlotElement} from "../src/element.js";
 
 const products: Axis = {
   scale: "band",
@@ -69,4 +71,56 @@ it("overlays targets on horizontal bars without stacking samples", () => {
   assert.equal(bar.getAttribute("x"), tick.getAttribute("x1"));
   assert.include(figure.querySelector("text[aria-label=b]")!.textContent, "Coffee");
   assert.lengthOf(figure.querySelectorAll("rect[aria-label]"), 2);
+});
+
+it("composes compiled marks with native marks, scales and interactions", () => {
+  const base = options({x: products, y: change, marks: [{mark: "barY", name: "Price", data}]});
+  const chart = Plot.plot({
+    ...base,
+    height: 225,
+    marks: [...base.marks, Plot.ruleY([0]), Plot.dot(data, Plot.pointerX({x: "x", y: "y"}))]
+  });
+  assert.equal(chart.getAttribute("height"), "225");
+  assert.isNotNull(chart.querySelector("[aria-label=rule]"));
+  assert.deepEqual(chart.scale("y")?.domain, [-1, 3]);
+});
+
+it("updates a live host, picks a source row across layers and releases each drawing", async () => {
+  const name = "test-plot-algebra";
+  customElements.define(name, PlotElement);
+  const host = document.createElement(name) as PlotElement;
+  const rows = data.map((d, i) => ({...d, row: String(1 - i)}));
+  const plan: Plan = {
+    x: products,
+    y: change,
+    marks: [
+      {mark: "barY", name: "Price", data: rows},
+      {mark: "dot", name: "Price", data: rows}
+    ]
+  };
+  const events: string[] = [];
+  host.addEventListener("plot:prepare", ({detail: {options, Plot, signal}}) => {
+    options.marks.push(Plot.frame());
+    signal.addEventListener("abort", () => events.push("release"));
+  });
+  host.addEventListener("plot:render", ({detail: {figure}}) => {
+    if (figure.querySelector("[aria-label=frame]")) events.push("draw");
+  });
+  host.addEventListener("change", (event) => events.push(host.value + (event as CustomEvent).detail.row));
+  host.dataset.plan = JSON.stringify(plan);
+  document.body.append(host);
+  await Promise.resolve();
+  const figure = host.figure!;
+  host.querySelector("circle[data-plot-key=b]")!.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+  host.dataset.selected = host.value;
+  assert.lengthOf(host.querySelectorAll('[aria-current="true"]'), 2);
+  assert.strictEqual(host.figure, figure);
+  host.dataset.colors = "teal";
+  host.dataset.plan = JSON.stringify({...plan, title: "New title"});
+  await Promise.resolve();
+  assert.notStrictEqual(host.figure, figure);
+  assert.equal(host.querySelector("h2")!.textContent, "New title");
+  assert.equal(host.querySelector("rect[data-plot-key=b]")!.getAttribute("fill"), "teal");
+  host.remove();
+  assert.deepEqual(events, ["draw", "b0", "release", "draw", "release"]);
 });

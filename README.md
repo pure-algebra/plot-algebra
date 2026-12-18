@@ -38,6 +38,40 @@ This export is specific to this fork. Install it from GitHub, or alias it as `pl
 
 Each series draws one path or a set of points. Bars and areas start at zero. Supply one series per group in path order and compute any totals before rendering. Marks with the same name share a color. The host can set the palette, dimensions and margins. The plan contains no Plot callbacks, links, markup or executable expressions. The original Plot API remains at the package root.
 
+For full control, import Plot from the package root. `options` returns ordinary Plot options. Its second argument can override any top-level option. Prepare a fresh set of marks per figure.
+
+```js
+import * as Plot from "plot-algebra";
+import {options} from "plot-algebra/algebra";
+
+const base = options(plan, {height: 300});
+const figure = Plot.plot({
+  ...base,
+  marks: [...base.marks, Plot.ruleY([0]), Plot.frame()]
+});
+container.append(figure);
+```
+
+The optional browser entry works in plain HTML and in a virtual DOM. Register the element once. Set `data-plan` to JSON via the DOM or an escaping HTML writer. The element owns its children. It uses light DOM, so ordinary CSS reaches the plot, including `[data-plot-key]`, `[data-plot-row]` and `[aria-current]`. Set `data-colors` to space-separated colors. A click emits a bubbling `change` with the source key as `element.value` and `{key, row}` as its detail. Set or remove `data-selected` to highlight that key across layers without a redraw.
+
+```js
+import {PlotElement} from "plot-algebra/element";
+
+customElements.define("plot-algebra", PlotElement);
+const host = document.createElement("plot-algebra");
+host.dataset.plan = JSON.stringify(plan);
+host.addEventListener("plot:prepare", ({detail: {Plot, options}}) => {
+  options.marks.push(Plot.frame());
+});
+host.addEventListener("plot:render", ({detail: {figure, signal}}) => {
+  figure.addEventListener("input", () => inspect(figure.value), {signal});
+});
+host.addEventListener("change", () => (host.dataset.selected = host.value));
+container.append(host);
+```
+
+Both plot events bubble. The prepare listener can add marks, projections, transforms or pointer interactions. The render listener can read `figure.scale`, attach an overlay or bind a canvas. Release resources on the supplied signal's abort. The element aborts before replacing the drawing on changes of plan, palette or available width, and when disconnected. `host.redraw()` requests the same cycle. A drawing error emits `plot:error` with the exception as detail. Keep executable code in application modules. The plan contains only data.
+
 ## Documentation 📚
 
 https://observablehq.github.io/plot/

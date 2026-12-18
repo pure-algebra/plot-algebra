@@ -16,11 +16,15 @@
     ".": {
       "types": "./src/index.d.ts",
       "umd": "./dist/plot.umd.min.js",
-      "default": "./dist/plot.js"
+      "default": "./src/index.js"
     },
     "./algebra": {
       "types": "./src/algebra.d.ts",
       "default": "./src/algebra.js"
+    },
+    "./element": {
+      "types": "./src/element.d.ts",
+      "default": "./src/element.js"
     }
   },
   "types": "src/index.d.ts",

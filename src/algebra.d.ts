@@ -14,6 +14,8 @@ export interface Point {
   readonly x: number;
   readonly y: number;
   readonly key: string;
+  /** Source index, kept as text when the producer sends exact integers. */
+  readonly row?: string | number;
   readonly title: string;
   readonly text: string;
 }
@@ -33,10 +35,18 @@ export interface Plan {
   readonly marks: readonly Series[];
 }
 
-export interface RenderOptions
-  extends Pick<PlotOptions, "document" | "className" | "width" | "height" | "marginLeft" | "marginBottom"> {
+/** Trusted application options. Top-level properties replace the corresponding
+ * defaults. Supply colors to set a palette without replacing the color scale. */
+export interface RenderOptions extends PlotOptions {
   colors?: readonly string[];
 }
+
+/** The same mark objects and scales used by render, before Plot.plot.
+ * Compose them with any Plot transform, mark, projection or interaction. */
+export function options(
+  plan: Plan,
+  overrides?: RenderOptions
+): PlotOptions & {marks: NonNullable<PlotOptions["marks"]>};
 
 /** Draw a compiled plan with Plot. Pass document for rendering outside the browser. */
 export function render(plan: Plan, options?: RenderOptions): (SVGSVGElement | HTMLElement) & Plot;
