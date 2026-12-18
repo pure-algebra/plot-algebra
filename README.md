@@ -13,6 +13,31 @@
 
 <sub>Daily downloads of Observable Plot · [oss-analytics](https://observablehq.observablehq.cloud/oss-analytics/)</sub>
 
+## Plot algebra
+
+The `./algebra` export renders a compiled [plan](./src/algebra.d.ts) with Observable Plot. The plan is plain data. Its producer chooses the two scales, tick labels, mark order and series. Each point has a stable key, display coordinates, an exact title and text for a text mark. This separation lets an evaluator work with exact amounts or timestamps that JavaScript numbers cannot represent.
+
+```js
+import {render} from "@observablehq/plot/algebra";
+
+const figure = render({
+  title: "Open orders",
+  x: {scale: "band", label: "City", domain: [0, 1], ticks: [{at: 0, label: "Lima"}, {at: 1, label: "Quito"}]},
+  y: {scale: "linear", label: "Orders", domain: [0, 3], ticks: [{at: 0, label: "0"}, {at: 3, label: "3"}]},
+  marks: [{
+    mark: "barY", name: "Orders",
+    data: [
+      {key: "Lima", x: 0, y: 3, title: "Lima · 3 orders", text: "3"},
+      {key: "Quito", x: 1, y: 1, title: "Quito · 1 order", text: "1"}
+    ]
+  }]
+});
+```
+
+This export is specific to this fork. Install it from GitHub, or alias it as `plot-algebra` and import from `plot-algebra/algebra`. Pass `{document, className}` as the second argument to render in a DOM implementation outside the browser. A fixed class name makes the embedded style reproducible.
+
+Each series draws one path or a set of points. Bars and areas start at zero. Supply one series per group in path order and compute any totals before rendering. Marks with the same name share a color. The host can set the palette, dimensions and margins. The plan contains no Plot callbacks, links, markup or executable expressions. The original Plot API remains at the package root.
+
 ## Documentation 📚
 
 https://observablehq.github.io/plot/

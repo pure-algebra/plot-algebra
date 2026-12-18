@@ -13,9 +13,15 @@
   "jsdelivr": "dist/plot.umd.min.js",
   "unpkg": "dist/plot.umd.min.js",
   "exports": {
-    "types": "./src/index.d.ts",
-    "umd": "./dist/plot.umd.min.js",
-    "default": "./dist/plot.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "umd": "./dist/plot.umd.min.js",
+      "default": "./dist/plot.js"
+    },
+    "./algebra": {
+      "types": "./src/algebra.d.ts",
+      "default": "./src/algebra.js"
+    }
   },
   "types": "src/index.d.ts",
   "repository": {
@@ -24,7 +30,8 @@
   },
   "files": [
     "dist/**/*.js",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/**/*.js"
   ],
   "scripts": {
     "coverage": "TZ=America/Los_Angeles vitest run --coverage",
