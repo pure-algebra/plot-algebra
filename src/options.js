@@ -31,7 +31,14 @@ function isBigIntType(type) {
 // be reindexed when the channels are instantiated. See exclusiveFacets.
 export const reindex = Symbol("reindex");
 
+// A transform can read a channel before Mark applies its label and scale.
+// Keep iterable columns and channel transforms intact.
+function channelValue(source) {
+  return isOptions(source) && "value" in source && !isIterable(source) ? source.value : source;
+}
+
 export function valueof(data, value, type) {
+  value = channelValue(value);
   const valueType = typeof value;
   return valueType === "string"
     ? isArrowTable(data)
@@ -350,6 +357,7 @@ export function maybeColumn(source) {
 }
 
 export function labelof(value, defaultValue) {
+  if (value?.label === undefined) value = channelValue(value);
   return typeof value === "string" ? value : value && value.label !== undefined ? value.label : defaultValue;
 }
 

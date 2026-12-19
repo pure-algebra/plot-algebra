@@ -210,6 +210,18 @@ it("Plot.autoSpec makes a dot plot from two quantitative dimensions", () => {
   });
 });
 
+it("Plot.autoSpec keeps the facet accessors when the specification is reused", () => {
+  const data = [
+    {x: 1, y: 5, site: "A", day: "Mon"},
+    {x: 2, y: 2, site: "B", day: "Tue"}
+  ];
+  const site = (d) => d.site;
+  const options = Plot.autoSpec(data, {x: "x", y: "y", fx: {value: site}, fy: {value: "day"}, mark: "dot"});
+  assert.strictEqual(options.fx, site);
+  assert.strictEqual(options.fy, "day");
+  assert.lengthOf(Plot.auto(data, options).plot().querySelectorAll("circle"), 2);
+});
+
 it("Plot.autoSpec makes a faceted heatmap", () => {
   const data = [
     {x: 0, y: 0, f: "one"},

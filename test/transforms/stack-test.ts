@@ -14,6 +14,19 @@ it("stackY(options) returns the expected values", () => {
   assert.deepStrictEqual(Y2, Float64Array.of(1, 3, -2, -3));
 });
 
+it("stacks reduced columns with a scale override", () => {
+  const data = [
+    {item: "Tea", units: 5},
+    {item: "Coffee", units: 2},
+    {item: "Tea", units: 3}
+  ];
+  const grouped = Plot.groupX({y: {reduce: "sum", scale: "y"}}, {x: "item", y: "units"});
+  const plot = Plot.barY(data, grouped).plot();
+  assert.deepEqual(plot.scale("y")?.domain, [0, 8]);
+  assert.lengthOf(plot.querySelectorAll('[aria-label="bar"] rect'), 2);
+  assert.include(plot.querySelector('[aria-label="y-axis label"]')?.textContent, "units");
+});
+
 it("stackY({order}) rejects an invalid order", () => {
   assert.throws(() => Plot.barY([], {y: 1, order: 42 as any}), /invalid order: 42$/);
 });
