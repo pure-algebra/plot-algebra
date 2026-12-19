@@ -1,3 +1,6 @@
+import metadata from "../package.json" with {type: "json"};
+
+export const version = metadata.version;
 export {plot} from "./plot.js";
 export {Mark, marks} from "./mark.js";
 export {Area, area, areaX, areaY} from "./marks/area.js";

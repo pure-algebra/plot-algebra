@@ -1,3 +1,7 @@
+export const version: string;
+// These describe returned marks. Neither is a constructor on the module.
+export type {RenderableMark} from "./mark.js";
+export type {Difference} from "./marks/difference.js";
 export * from "./channel.js";
 export * from "./context.js";
 export * from "./curve.js";

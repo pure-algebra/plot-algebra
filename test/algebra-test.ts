@@ -1,7 +1,7 @@
 import {assert, it} from "vitest";
 import * as Plot from "../src/index.js";
-import {options, render, type Axis, type Plan} from "../src/algebra.js";
-import {PlotElement} from "../src/element.js";
+import {options, render, type Axis, type Plan, type RenderOptions} from "../src/algebra.js";
+import {PlotElement, PlotHost} from "../src/element.js";
 
 const products: Axis = {
   scale: "band",
@@ -154,6 +154,24 @@ it("updates a live host, picks a source row across layers and releases each draw
   assert.isNull(host.querySelector("[aria-current]"));
   host.remove();
   assert.deepEqual(events, ["draw", "a", "b0", "clear", "release", "draw", "release"]);
+});
+
+it("builds a native transform inside the host's drawing lifetime", async () => {
+  const released: number[] = [];
+  class Counts extends PlotHost<string[]> {
+    options(data: string[], {width, document}: RenderOptions, signal: AbortSignal) {
+      signal.addEventListener("abort", () => released.push(data.length));
+      return {width, document, marks: [Plot.barY(data, Plot.groupX({y: "count"}, {x: Plot.identity}))]};
+    }
+  }
+  customElements.define("test-counts", Counts);
+  const chart = new Counts();
+  chart.plan = ["Tea", "Coffee", "Tea"];
+  document.body.append(chart);
+  await Promise.resolve();
+  assert.deepEqual(chart.figure?.scale("y")?.domain, [0, 2]);
+  chart.remove();
+  assert.deepEqual(released, [3]);
 });
 
 it("keeps the declaration on an empty relation without inventing a sample", () => {

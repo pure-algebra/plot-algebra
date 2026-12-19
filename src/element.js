@@ -5,7 +5,7 @@ import {dispatchValue} from "./plot.js";
 
 // The host owns the attributes. This element owns the light DOM below them.
 // A render is one lifetime for listeners, overlays and GPU resources.
-export class PlotElement extends HTMLElement {
+export class PlotHost extends HTMLElement {
   static observedAttributes = ["data-plan", "data-colors", "data-selected"];
 
   #resize;
@@ -86,11 +86,16 @@ export class PlotElement extends HTMLElement {
         if (plan == null) return;
         this.#drawing = new AbortController();
         const {signal} = this.#drawing;
-        const init = options(plan, {
-          document: this.ownerDocument,
-          width: this.#width || undefined,
-          colors: this.dataset.colors?.trim().split(/\s+/)
-        });
+        const init = this.options(
+          plan,
+          {
+            document: this.ownerDocument,
+            width: this.#width || undefined,
+            colors: this.dataset.colors?.trim().split(/\s+/)
+          },
+          signal
+        );
+        if (signal.aborted) return;
         const detail = {Plot, plan, options: init, signal};
         this.dispatchEvent(new CustomEvent("plot:prepare", {bubbles: true, detail}));
         if (signal.aborted) return;
@@ -122,5 +127,11 @@ export class PlotElement extends HTMLElement {
         this.dispatchEvent(new CustomEvent("plot:error", {bubbles: true, detail: error}));
       }
     });
+  }
+}
+
+export class PlotElement extends PlotHost {
+  options(plan, defaults) {
+    return options(plan, defaults);
   }
 }

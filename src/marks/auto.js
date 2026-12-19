@@ -276,8 +276,8 @@ function normalizeOptions({x, y, color, size, fx, fy, mark} = {}) {
   if (!isOptions(y)) y = makeOptions(y);
   if (!isOptions(color)) color = isColor(color) ? {color} : makeOptions(color);
   if (!isOptions(size)) size = makeOptions(size);
-  if (isOptions(fx)) ({value: fx} = makeOptions(fx));
-  if (isOptions(fy)) ({value: fy} = makeOptions(fy));
+  if (isOptions(fx)) fx = fx.value;
+  if (isOptions(fy)) fy = fy.value;
   if (mark != null) mark = `${mark}`.toLowerCase();
   return {x, y, color, size, fx, fy, mark};
 }

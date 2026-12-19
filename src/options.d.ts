@@ -1,21 +1,21 @@
-import type {ChannelTransform, ChannelValue} from "./channel.js";
+import type {ChannelTransform, ChannelValueSpec} from "./channel.js";
 import type {Data} from "./mark.js";
 
 /** Array, Float32Array, etc. */
 type ArrayishConstructor = (new (...args: any) => any) & {from: (data: Data) => Iterable<any> & ArrayLike<any>};
 
 /**
- * Given some *data* and a channel *value* definition (such as a field name or
- * function accessor), returns an array of the specified *type* containing the
- * corresponding values derived from *data*. If *type* is not specified, it
- * defaults to Array; otherwise it must be an Array or TypedArray subclass.
+ * Given *data* and a channel *value*, returns the corresponding array of
+ * values. For a {value, label, scale} record, reads the underlying values
+ * before scaling. The array *type* defaults to Array and can be Array or
+ * any TypedArray subclass.
  *
  * The returned array is not guaranteed to be new; when the *value* is a channel
  * transform or an array that is an instance of the given *type*, the array may
  * be returned as-is without making a copy.
  */
-export function valueof(data: Data | null, value: ChannelValue | null, type?: ArrayConstructor): any[] | null;
-export function valueof<T extends ArrayishConstructor>(data: Data | null, value: ChannelValue | null, type: T): InstanceType<T> | null; // prettier-ignore
+export function valueof(data: Data | null, value: ChannelValueSpec | null, type?: ArrayConstructor): any[] | null;
+export function valueof<T extends ArrayishConstructor>(data: Data | null, value: ChannelValueSpec | null, type: T): InstanceType<T> | null; // prettier-ignore
 
 /**
  * Returns a [*column*, *setColumn*] helper for deriving columns; *column* is a
