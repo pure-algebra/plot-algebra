@@ -72,6 +72,21 @@ container.append(host);
 
 Both plot events bubble. The prepare listener can add marks, projections, transforms or pointer interactions. The render listener can read `figure.scale`, attach an overlay or bind a canvas. Release resources on the supplied signal's abort. The element aborts before replacing the drawing on changes of plan, palette or available width, and when disconnected. A non-null `figure.value` clears with a final `input` before abort. The application still controls `data-selected`. `host.redraw()` requests the same cycle. A drawing error emits `plot:error` with the exception as detail. Keep executable code in application modules. The plan contains only data.
 
+For other plan types, extend `PlotHost<P>` from the same module. Its `options` method runs before `plot:prepare` with the current plan, defaults and abort signal. It returns native Plot options with a marks array. The host takes care of resizing, events, selection and teardown.
+
+```ts
+import * as Plot from "plot-algebra";
+import {PlotHost} from "plot-algebra/element";
+import type {RenderOptions} from "plot-algebra/algebra";
+
+class Counts extends PlotHost<string[]> {
+  options(data: string[], {document, width}: RenderOptions) {
+    return {document, width, marks: [Plot.barY(data, Plot.groupX({y: "count"}, {x: Plot.identity}))]};
+  }
+}
+customElements.define("count-categories", Counts);
+```
+
 ## Documentation 📚
 
 https://observablehq.github.io/plot/
