@@ -598,9 +598,9 @@ export interface ScaleOptions extends ScaleDefaults {
 
   /**
    * The font-variant attribute for axis ticks; defaults to *tabular-nums* for
-   * quantitative axes.
+   * quantitative axes. Use null to inherit the surrounding font variant.
    */
-  fontVariant?: string;
+  fontVariant?: string | null;
 
   /**
    * A short label representing the axis in the accessibility tree.

@@ -93,10 +93,11 @@ export interface TextStyles {
    * The [font variant][1]; a constant; if the **text** channel contains numbers
    * or dates, defaults to *tabular-nums* to facilitate comparing numbers;
    * otherwise defaults to the plot’s font style, which is typically *normal*.
+   * Use null to inherit the surrounding font variant.
    *
    * [1]: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant
    */
-  fontVariant?: string;
+  fontVariant?: string | null;
 
   /**
    * The [font weight][1]; a constant; defaults to the plot’s font weight, which
